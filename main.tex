@@ -8,8 +8,7 @@
 \usepackage{xcolor}
 \definecolor{ink}{RGB}{27,66,93}
 \usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
-  pdftitle={An explicit logarithmic-seed pseudorandom generator for ordered width-three
-branching programs},
+  pdftitle={Explicit logarithmic-seed pseudorandom generators for unknown-order width-three and finite-group branching programs},
   pdfauthor={Qian Peng and Peiwei Wu}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -25,152 +24,154 @@ branching programs},
 \displaywidowpenalty=10000
 \raggedbottom
 \makeatletter
-\def\ps@paper{\def\@oddhead{\small\color{ink}\textsc{Ordered width-three branching
-programs}\hfil Qian Peng and Peiwei Wu}%
+\def\ps@paper{\def\@oddhead{\small\color{ink}\textsc{Unknown-order branching programs}\hfil Qian Peng and Peiwei Wu}%
   \let\@evenhead\@oddhead\def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{paper}
-\title{\vspace{-2em}\bfseries\color{ink}An explicit logarithmic-seed\\pseudorandom
-generator for ordered\\width-three branching programs}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\title{\vspace{-2em}\bfseries\color{ink}Explicit logarithmic-seed pseudorandom\\
+generators for unknown-order width-three\\
+and finite-group branching programs}
 \author{Qian Peng\thanks{Corresponding author: qianpeng@student.unimelb.edu.au}\and Peiwei Wu}
 \date{December 27, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We construct an explicit pseudorandom generator with seed length
-\(O(\log n)\) and error at most \(1/4\) for ordered width-three read-once
-branching programs of length \(n\). The seed length is optimal up to a
-constant factor. A single restriction leaves a fraction \(\Theta(1/\log n)\) of the
-positions live in expectation. To analyze it, we distinguish intervals that can
-merge paths from gaps between consecutive maps of rank at most two.
-The former control how much of the program can be discarded. With high probability only a bounded number of permutation products
-and affine parities remain.
-The same decomposition gives matching bounds, up to constants in the
-base, of order \((\log(2n/k))^k\) for the largest level-\(k\) Fourier
-mass. We also exhibit a width-four obstruction to a restriction
-argument based only on small bias and mask inclusion probabilities.
+For every fixed \(\varepsilon>0\) we construct an unweighted pseudorandom generator
+with \(O_\varepsilon(\log(2n))\) seed bits for all width-three read-once branching
+programs on \(n\) bits, simultaneously in all variable orders. For every fixed finite
+group we obtain logarithmic seed length and inverse-polylogarithmic error in total
+variation for the entire product of a read-once word. Both generators admit
+logarithmic working space. In the group construction a bounded number of marked
+positions certify generation after arbitrary fixing of the other bits. Subgroup
+descent reduces the remaining computation to short tests. For width three, a
+single outer restriction leaves a bounded number of permutation products and
+parities whose joint law controls the answer from every entering state. We give
+two explicit examples limiting what small bias and sparse mask estimates alone
+can imply about this restriction.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
-An ordered read-once branching program reads \(x_1,\ldots,x_n\) once,
-in that order. Each bit selects one of two maps from the current layer
-to the next. The computation starts at a designated state and accepts
-on a designated subset of the final layer. The width is the maximum
-number of states in a layer. We ask for one distribution, sampled
-without access to these maps, that approximates the acceptance
-probability of every such program. Write \(U_j\) for the uniform law on
-\(j\) bits. All logarithms have base two unless denoted by \(\ln\).
+A read-once branching program reads \(x_{\pi(1)},\ldots,x_{\pi(n)}\) for a
+permutation \(\pi\) of \([n]\). Each bit selects one of two maps from the
+current layer to the next. A designated initial state and a terminal set
+specify the Boolean answer. The width is the largest layer size. A program
+may ignore bits by giving them identical maps. The order is fixed before
+sampling and may depend on the program. Adaptive selection of variables
+is outside this model.
 
-\begin{theorem}[Known order]\label{thm:main}
-There is a uniform polynomial-time family
-\(G_n:\{0,1\}^{s(n)}\to\{0,1\}^n\), \(n\ge1\), with
-\(s(n)=O(\log(2n))\), such that for every ordered read-once branching
-program \(B\) of width at most three,
+A generator for one known order can use the first half of the word as a
+subproblem. In a hidden order those same coordinates might occupy every
+other layer. The question is whether one can still use only a constant
+number of seed bits per doubling of the input length. We write \(U_j\)
+for the uniform law on \(j\) bits, use binary logarithms except for \(\ln\),
+and put \(L=\lceil\log(2n)\rceil\). Total variation \(\TV\) is half the
+\(\ell_1\) distance, equivalently the largest probability difference over events.
+
+\begin{mainthm}[Width three]\label{thm:main}
+For each fixed \(\varepsilon>0\) there is a uniform polynomial-time map
+\(P_n:\{0,1\}^{s(n)}\to\{0,1\}^n\) with \(s(n)=O_\varepsilon(L)\) such that
 \[
- \left|\Pr[B(G_n(U_{s(n)}))=1]-\Pr[B(U_n)=1]\right|\le 1/4 .
+ \sup_{\pi,B}\left|\Pr[B_\pi(P_n(U_{s(n)}))=1]-
+                    \Pr[B_\pi(U_n)=1]\right|\le\varepsilon ,
 \]
-The seed length is given by \eqref{eq:seed}. Every generator for this
-class with error strictly below \(1/2\) needs at least
-\(\lceil\log(n+1)\rceil\) seed bits.
-\end{theorem}
+where \(B_\pi\) ranges over programs of width at most three in order \(\pi\).
+For \(\varepsilon<1/2\) at least \(\lceil\log(n+1)\rceil\) seed bits are necessary.
+\end{mainthm}
 
-The generator is black-box. To use a supplied order
-\(\pi(1),\ldots,\pi(n)\), put the \(i\)th output in position \(\pi(i)\).
-A single generator that works for every hidden order at the same seed
-length and error would meet a strictly stronger requirement. That
-logarithmic-seed problem remains open.
+A read-once word \(w\) in a finite group \(G\) is an ordered product in
+which each variable selects one of two specified elements and occurs at
+most once. Arbitrary constants may intervene. The order and the factors
+are part of the test. Write \(\mathcal L(Z)\) for the law of \(Z\).
 
-\subsection{Prior work and the role of the restriction}
+\begin{mainthm}[Finite groups]\label{thm:group}
+For every fixed finite group \(G\) and fixed real \(a\ge1\) there is a
+uniform polynomial-time map \(Y_n\) with seed length \(s=O_{G,a}(L)\)
+such that for every read-once word \(w\) in \(G\), in every order,
+\[
+ \TV\big(\mathcal L(w(Y_n(U_s))),\mathcal L(w(U_n))\big)\le L^{-a}.
+\]
+One may also impose any fixed positive upper bound on the error,
+allowing the seed constant to depend on this bound.
+\end{mainthm}
+
+Both generators use uniform, unweighted seeds. They receive only the
+length and seed, with the stated parameters fixed, and can be implemented
+with \(O(L)\) work bits. For \(G=S_w\), Theorem~\ref{thm:group} controls
+the entire terminal permutation of every permutation program of fixed
+width \(w\), including \(w=4\). For instance, an arbitrarily long word
+of optional copies of one transposition stays in a subgroup of order
+two. The reference measure is always the product law on fair bits.
+
+To see the lower bound in Theorem~\ref{thm:main}, a support of at most
+\(n\) points lies in a proper affine hyperplane over \(\mathbb F_2\).
+A nonempty parity, computable at width two, is constant there. For a nontrivial group, take an
+element \(h\) of prime order \(r\) by powering a nonidentity element.
+The differences from one support point span a space of dimension at
+most \(n-1\) over \(\mathbb F_r\). A nonzero annihilator \(v\) makes
+\(\prod_i h^{v_i x_i}\) constant on the support. Expose all but one
+coordinate with \(v_i\ne0\) under the fair law. Its two outcomes are
+distinct, so that constant has probability at most \(1/2\).
+The same seed lower bound therefore holds for Theorem~\ref{thm:group}
+whenever its error is below \(1/2\).
+
+\subsection{Where the order matters}
 Meka, Reingold and Tal~\cite[Theorems 1 and 2]{MRT} obtained
 \(\widetilde O(\log n)\) seed length at constant error for width three
-in both the supplied-order and hidden-order settings. Their proof uses
-iterated restrictions. In particular, their collision argument
-\cite[Section 7]{MRT} shows how two paths that remain distinct can
-encode a parity. The issue for a single restriction is to locate
-the parts where this description can fail without spending fresh
-randomness on successive rounds.
+in the known- and unknown-order settings by iterating restrictions.
+Their collision argument~\cite[Section 7]{MRT} identifies a parity
+when two paths stay distinct. A single restriction has to locate
+where this description can fail. A map of rank two may keep the two
+paths actually reaching it apart. Simply counting rank losses can
+therefore overestimate the probability of erasing the entering state.
 
-A long sequence of permutations can count modulo three, a test for
-which control of parities alone gives no immediate estimate. Conversely,
-a layer can identify two states and still preserve the distinction
-between the two paths that actually reach it. Counting all such layers
-can therefore give a poor estimate of the probability of a merger.
-We use two families of intervals to separate these effects.
-\begin{itemize}
-\item A \emph{marker} is a minimal interval on which a merger is
-possible. Its weight records the cost of skipping the intermediate
-opportunities to reset the image to a pair. Enough weight in a suffix
-makes its answer nearly independent of the entering state.
-\item An actual \emph{gap} lies between consecutive resets on the
-realized input. We treat it as exceptional whenever it contains a
-marker, even one with different endpoints. Inserting resets preserves
-cleanliness. This gives one affine formula throughout a clean region,
-and the disjoint interiors of actual gaps give factorial moment bounds.
-\end{itemize}
+We use minimal intervals that can force a merger to select a suffix.
+Between consecutive realized resets, any gap containing such an interval
+is treated as exceptional. This containment rule makes the remaining
+regions stable under inserting further resets. One affine parity then
+describes a whole region. We first estimate the mean with genuinely
+fair bits at the surviving positions. We next show that with high
+probability the exceptional gaps are fixed before the surviving bits
+are filled. A bounded tuple of permutation products and parities then
+determines the three answers jointly. Its law controls the probability
+that the answers disagree, even if the incoming state is correlated
+with the suffix.
 
-We first fill the live positions uniformly and estimate the change in
-the mean. Long permutation stretches mix on the three states, and
-each remaining exceptional gap uses few parities. We then return to
-the original suffix. With high probability the restriction has
-already fixed the exceptional gaps for every possible filling.
-A permutation generator can now handle the remaining computations
-jointly for all three entering states. We use the forward and backward
-weight analysis of Cohen, Doron and Goldgraber~\cite{CDG} and give the
-details for our parameters in Section~\ref{sec:8}.
+For a known order, the recursive generator of Impagliazzo, Nisan and
+Wigderson~\cite{INW} with the two-sided analysis of Cohen, Doron and
+Goldgraber~\cite{CDG} suffices for this tuple. We give the explicit
+ordered construction, including a shorter finite-length alternative,
+in Sections~\ref{sec:8} and~\ref{sec:9}. To remove the order input we
+replace only the generator for the tuple and adjust the outer
+parameters to the desired error. In each round of the group construction,
+blocks that generate a subgroup either supply many disjoint certificates
+for mixing or split into proper subgroup words and single bits.
+The program determines this decomposition only in the proof. The sampler
+works on the original coordinate labels.
 
-The interval decomposition also controls the Fourier spectrum.
-Steinke, Vadhan and Wan~\cite[Theorems 1.4 and 1.5]{SVW} give the
-width-three bound \(n^2(O(\log n))^k\) and a logarithmic bound at
-level one. Chattopadhyay, Hatami, Reingold and Tal~\cite{CHRT}
-give a bound of the form \((O(\log n))^{wk}\) at width \(w\).
-Theorem~\ref{thm:fourier} removes the polynomial prefactor at width
-three and captures the dependence on \(n/k\) throughout the range of
-levels. Relabeling variables preserves this statistic even for a
-hidden order.
+The interval analysis has a second consequence. Steinke, Vadhan and
+Wan~\cite{SVW} give a width-three Fourier bound of the form
+\(n^2(O(\log n))^k\) and a logarithmic bound at level one.
+Chattopadhyay, Hatami, Reingold and Tal~\cite{CHRT} give a bound of
+the form \((O(\log n))^{wk}\) at width \(w\).
+Section~\ref{sec:10} gives matching bounds up to constants in the base
+as a function of \(n/k\) at width three.
 
-\subsection{The generator}
-We use \(C_0=2^{100}\) and the parameters
-\[
-\begin{aligned}
- L&=\lceil\log\max(2,n)\rceil, & N&=2^L, & H&=100L,\\
- M&=2^{20}, & B_*&=2^{21}, & K&=2^{32},\\
- d&=46+\lceil\log L\rceil, & p&=2^{-d}, & R&=2^{60}L,\\
- g&=9(2K+1), & W&=2^g, & r&=2^{16}(12+3g).
-\end{aligned}
-\]
-Let \(\Delta=2^{-C_0L}\) and let \(m\) be the least integer of the
-form \(2\cdot3^j\), \(j\ge0\), with \(m\ge(C_0+10)L\). Thus
-\(2^{-47}/L\le p\le2^{-46}/L\). The main construction uses three
-independent seed blocks.
-\begin{enumerate}
-\item Use \(2m\) bits to generate an \(nd\)-bit \(\Delta\)-biased string
-by Section~\ref{sec:2}. Partition it into \(n\) consecutive words of
-length \(d\). A position belongs to the live set \(T\) if its word
-consists entirely of ones.
-\item Use \(2m\) further bits to generate an \(n\)-bit
-\(\Delta\)-biased assignment \(X\) by the same method.
-\item Generate \(Y\) with the \(2+4rL\) bits of the permutation
-generator of Section~\ref{sec:8}, truncating its \(N\) outputs to \(n\).
-Return \(Y_i\) on \(T\) and \(X_i\) elsewhere.
-\end{enumerate}
-Write \(G\) for the law of this output and \(D\) for the hybrid law
-with independent fair bits in place of \(Y\). The argument in
-Sections~\ref{sec:3}--\ref{sec:8} gives error at most \(23/256\)
-for \(G\). The constants are large. For lengths where it saves seed
-bits we use the elementary construction in Section~\ref{sec:9},
-which has error at most \(1/4\). With
-\(t=\max(0,\lfloor(n-7)/4\rfloor)\), choose the shorter seed, breaking
-ties in favor of the elementary construction. The seed length is
-\begin{equation}\label{eq:seed}
- s(n)=\min\{n-t,\ 4m+2+4rL\}.
-\end{equation}
-Since \(m<3(C_0+10)L\), this is at most
-\([12(C_0+10)+4r+2]L\). The mask word size affects the output length
-of the first sampler alone. All choices in the algorithm depend only
-on \(n\) and the seed. The intervals used below are devices for the
-analysis.
+Finally, a small-bias assignment followed by sparse resampling need
+not preserve the mean of a modular test to inverse-polynomial accuracy
+(Theorem~\ref{thm:C}). At width four even an adaptive filling can fail
+with probability tending to one (Theorem~\ref{thm:D}). These examples
+concern proofs using only distributional guarantees on the two outer
+sources. They leave open stronger results for particular sources or
+other constructions.
 
-\section{Two elementary sampling estimates}\label{sec:2}
+\section{Sampling preliminaries}\label{sec:2}
+For a function on the Boolean cube use the Walsh expansion
+\(f(x)=\sum_S\widehat f(S)(-1)^{\sum_{i\in S}x_i}\), with coefficients
+given by uniform inner products. The characters are orthonormal by
+independence, and their products correspond to symmetric differences.
+Consequently the sum of absolute coefficients is submultiplicative.
 
 A random string is \(\Delta\)-biased when every nonempty parity, in sign notation, has
 absolute mean at most \(\Delta\). A function of \(a\) fixed parities bounded in absolute
@@ -178,20 +179,378 @@ value by \(b\) has expectation error at most \(b2^a\Delta\), by Fourier expansio
 \(a\)-cube. This works for dependent parities as the constant characters cancel. An
 indicator specifying particular bit values costs just \(\Delta\), by its product expansion
 with sum of absolute coefficients one. More generally an error bound is \(\Delta\) times
-the sum of absolute nonconstant Fourier coefficients. For each fixed \(T\), the hybrid
-with independent uniform live bits is \(\Delta\)-biased, so \(D\) is too.
+the sum of absolute nonconstant Fourier coefficients.
 
-For explicit sampling take the field of \(2^m\) elements in the polynomial basis modulo
-\(z^{2a}+z^a+1\), \(a=3^j\), \(m=2a\). The modulus is \((z^{3a}-1)/(z^a-1)\) and takes the value one
-when \(z^a=1\). Its roots therefore have order \(3^{j+1}\). The order of 2 modulo
-\(3^{j+1}\) is \(2\cdot3^j\), since \(4-1=3\) and cubing \(1+3^e u\) for \(e\ge1\),
-\(3\nmid u\), increases the valuation of the difference from 1 by exactly one. Raising to
-an exponent prime to 3 leaves that valuation unchanged. Thus the orbit of each root under
-squaring has size \(m\), proving irreducibility. With independent uniform field words
-\(x,y\), return \(\langle y,x^i\rangle\), \(0\le i<q\), taking the ordinary binary inner
-product of coefficient vectors and \(x^0=1\). A nonempty parity averages to zero over
-\(y\) unless a nonzero polynomial of degree less than \(q\) vanishes at \(x\). The root
-bound gives bias at most \(q2^{-m}\le\Delta\) for \(q\le nd\), since \(nd\le2^{10L}\).
+For \(q\) bits of bias at most \(\Delta\), set
+\(j=\max(1,\lceil\log(q/\Delta)\rceil)\) and choose independent
+uniform \(x,y\in\mathbb F_{2^j}\). Return
+\(\langle y,x^i\rangle\), \(0\le i<q\), in a polynomial basis,
+using binary inner products and \(x^0=1\). For a nonempty parity,
+averaging over \(y\) gives zero unless a nonzero polynomial of
+degree below \(q\) vanishes at \(x\). Thus bias is at most
+\(q2^{-j}\). A larger degree works as well.
+
+For completeness, the roots of \(X^{2^j}-X\) in a splitting field
+are distinct and form a field under the usual operations. A root
+whose squaring orbit has size less than \(j\) has orbit size a proper
+divisor of \(j\). There are at most
+\(\sum_{i=1}^{\lfloor j/2\rfloor}2^i<2^j\) such roots. An orbit of
+size \(j\) gives an irreducible polynomial of degree \(j\), since its
+product of linear factors is fixed by squaring the coefficients and
+any binary factor containing one root contains them all. One can
+find a modulus by testing monic binary polynomials in lexicographic
+order for divisibility by all positive-degree monics through half the
+degree. This takes \(2^{O(j)}\) time and \(O(j)\) space by long
+division. Multiplication with immediate reduction and repeated
+squaring use the same space.
+
+\section{Generating a subgroup after restrictions}\label{sec:marks}
+We prove Theorem~\ref{thm:group} first. Round \(a\) up to an integer.
+The following construction will thin the unset coordinates several
+times. To analyze one thinning we need a certificate that a few
+surviving variables can still move the product throughout a given
+subgroup, even when many other variables have been assigned.
+We multiply in chronological order throughout, with group elements
+acting on the right. Write \(g=|G|\ge2\), \(b=\lceil\log g\rceil\). The trivial group requires no randomness.
+Work in a subgroup \(H\le G\). Normalize a word to
+\begin{equation}\label{eq:new1}
+h_1^{x_1}\cdots h_l^{x_l} C,\qquad h_i,C\in H .
+\end{equation}
+The subscripts in \eqref{eq:new1} record the test's order, with distinct original input
+labels understood. Factor each binary choice \(P_x=(P_1 P_0^{-1})^x P_0\) and push constants
+to the right by \(D h^x=(D h D^{-1})^x D\). This also normalizes a restricted word. A contiguous block is \emph{complete} in \(H\) if its normalized variable labels generate \(H\) as a group. The
+terminal constant plays no role.
+
+\begin{lemma}[Marked positions]\label{lem:marks} In any complete block there is a set of at
+most \(\lfloor\log |H|\rfloor\) variable positions such that, after arbitrary fixing of
+every other bit of the block, the renormalized labels of the marked positions still generate
+\(H\).
+\end{lemma}
+\begin{proof}
+For the trivial group use no marks. Otherwise take the earliest prefix generating \(H\),
+ending at \(j\). Its predecessor generates a proper subgroup \(H'\). Mark \(j\), and use the
+inductive marks in that predecessor, regarded as a word in \(H'\). After fixing, its renormalized marks generate \(H'\),
+and its trailing constant \(D\) belongs to \(H'\). The next marked label becomes \(D h_j
+D^{-1}\). Together these generate precisely \(\langle H',h_j\rangle=H\). All later fixed
+labels remain in the trailing constant. The number bound follows from \(|H'|\le |H|/2\). A
+constant from an earlier block in \(H\) conjugates the whole list simultaneously and leaves
+the conclusion intact.
+\end{proof}
+
+\begin{lemma}[Mixing from surviving blocks]\label{lem:blocks} In a normalized word over
+nontrivial \(H\), take disjoint complete blocks with marks as above. Suppose at least \(z\)
+blocks have all their marks among independently fair coordinates. The other bits may be fixed arbitrarily or
+sampled jointly and independently of those fair bits. Then the
+total variation distance from the word's law to the uniform law on \(H\)
+is at most
+\begin{equation}\label{eq:new2}
+\zeta(z)=(1-2^{-b(g-1)})^{\lfloor z/(g-1)\rfloor}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on everything except the marks of the selected blocks and normalize again. Each
+block now has at most \(b\) optional labels generating \(H\). Its product distribution
+includes identity and each generator in its support, by choosing at most one label. Every
+positive atom is at least \(2^{-b}\). For any nonempty proper subset \(A\subset H\),
+multiplication on the right by this support strictly enlarges \(A\). Otherwise \(A\) would
+be invariant under each generator and hence under all of \(H\). Starting at identity, any
+consecutive \(g-1\) such blocks therefore give full support, with every mass at least
+\(2^{-b(g-1)}\). Here a block product denotes its variable part after all constants are
+moved to the very end of the word. The resulting law contains a uniform component of weight
+at least \(2^{-b(g-1)}\). The groups of blocks are independent under this conditioning.
+Convolution on either side preserves the uniform law, so only the probability of never
+selecting a uniform component contributes to TV. A final constant does not change
+uniformity. This proves \eqref{eq:new2}.
+\end{proof}
+
+For example, in \(S_4\) take a nonempty run of optional \((01)\)'s, then an optional
+\((12)\), then any number of optional elements fixing 3, and finally an optional \((23)\).
+Mark the first \((01)\), the displayed \((12)\) and the final \((23)\). The first two
+surviving labels generate the stabilizer of 3. The third swaps 3 with some member of
+\(\{0,1,2\}\) after normalization, regardless of all the fixed bits. This gives \(S_4\). The
+long middle stretch alone need never mix on four states.
+
+The marks may depend on the order. In \(S_3\), consider the three
+different transpositions. The first two in any given order work.
+If two transpositions \(a,b\) were marked before choosing the order,
+one could instead put the third transposition \(c\) between them
+and fix its bit to one. Then \(cbc^{-1}=a\), and the marked
+labels would generate a group of order two. Our sampler will need
+only a probability estimate valid for any specified set of marks.
+
+\subsection{Decomposition for one round}
+
+For an integer \(R\ge2\) let
+\[
+                u=R^{b+2},\qquad J=b(b+4),\qquad k=R^J.
+\]
+Start at \(H=G\) and normalize. Greedily take the shortest complete prefix of the remaining
+variable list, remove it, and repeat until there is no complete prefix. The trivial subgroup
+is always handled as a deterministic leaf.
+
+\begin{itemize}
+\item If there are at least \(u\) complete blocks, stop at this node. Call it a \emph{mixing
+leaf} and mark the first \(u\) blocks by Lemma~\ref{lem:marks}.
+\item Otherwise separate the final variable of each complete block as an individual bit. The
+preceding part of that block generates a proper subgroup by minimality of the prefix. The
+final incomplete tail also generates a proper subgroup when nonempty. Recurse separately on
+these shorter lists inside the subgroups they generate. Keep the original product order and
+any trailing constants.
+\end{itemize}
+At a split the parent constant stays outside the child products.
+All normalization within a child uses only its own subgroup, which
+need not be normal in its parent. This description is for analysis alone. Node labels, split
+points and marks are determined before sampling the current round. Each split has at most
+\(2u+1\) children, counting separated bits as leaves. Along a path to another group node the
+subgroup size at least halves. A bit leaf can occur only at a nontrivial node, so every path
+has length at most \(b\). Thus the number of leaves is at most
+\begin{equation}\label{eq:new3}
+(2u+1)^b\le R^{b(b+4)}=k.
+\end{equation}
+All variable sets at distinct leaves are disjoint. The word is an ordered product of the
+leaf outputs and constants. Ignored coordinates need no leaf.
+
+\section{Thinning and sampling on short tests}\label{sec:short}
+Even a test of \(k\) positions may use labels from all \(n\) coordinates. Hashing reduces the number of possible labels. Two
+independent hashes serve different purposes, one to select positions
+and the other to assign values.
+
+Put
+\[
+ L=\lceil\log(2n)\rceil,\quad t=\lfloor(\log L)/(2J)\rfloor,\quad R=2^t,
+ \quad v=4J(a+2),\quad Q=R^{4v}.
+\]
+For now take \(t\ge1\). In particular \(R^{2J}\le L<(2R)^{2J}\) and \(k\le\sqrt L\). Use \(W=g\) in the sampler below.
+
+\paragraph{Hashing.} Represent each coordinate index from \(0\) through \(n-1\) by its
+binary polynomial of degree below \(L\). Evaluate at one uniform element of \(\mathbb F_Q\).
+On any specified set of \(s\) distinct indices the probability of a collision is at most
+\begin{equation}\label{eq:new4}
+s^2 L/Q .
+\end{equation}
+Indeed, a collision is a root of a nonzero difference
+polynomial of degree below \(L\). The field construction in
+Section~\ref{sec:2} takes polynomial time in \(Q\), hence in \(L\).
+
+\paragraph{Thinning.} Use this hash, then evaluate a fresh random polynomial of degree below
+\(2bv\) over \(\mathbb F_Q\) on the hash values, with independent uniform coefficients.
+Retain a coordinate when the first \(t\) bits vanish. Its retention probability is \(1/R\).
+Conditional on a hash injective on the specified set, the indicators there are \(2bv\)-wise
+independent by interpolation. The cost is \((1+2bv)\log Q\) seed bits.
+
+We use the following elementary tail estimate. If \(Z\) is a sum of \(2v\)-wise independent
+Bernoulli variables with possibly unequal success probabilities and total mean \(\mu\ge1\),
+then
+\begin{equation}\label{eq:new5}
+\Pr[Z<\mu/2]\le D_v\mu^{-v},\qquad
+            D_v=2^{2v}v^{2v+1}.
+\end{equation}
+Expand the centered moment of order \(2v\). Only tuples without a singleton index
+contribute. For \(j\le v\) distinct indices each ordered index list contributes at most
+\(j^{2v}\) tuples. A centered moment of order at least two has absolute value bounded by the
+individual success probability. Summing their products over ordered lists costs at most
+\(\mu^j\). The moment is therefore at most
+\(\sum_{j=1}^v j^{2v}\mu^j\le v^{2v+1}\mu^v\).
+Dividing by \((\mu/2)^{2v}\) proves \eqref{eq:new5}.
+
+\paragraph{Assignment on short tests.} With a separate hash and \(\log Q\) further bits we
+can sample an \(n\)-bit string which fools, to additive error
+\begin{equation}\label{eq:new6}
+\delta_s=2R^{-v}+k^2 L/Q,
+\end{equation}
+every Boolean width-\(W\) read-once test of at most \(k\) specified coordinates in any
+order. The same distribution works for all these tests.
+
+Here is a deterministic construction. Put \(\alpha=R^{-v}\). On \(Q\) coordinates list all
+width-\(W\) tests on at most \(k\) distinct coordinates. For length \(j\) there are at most
+\(Q^j\) ordered label
+sequences, \(W^{2Wj}\) choices of transition maps after padding the
+states, \(W\) starts and \(2^W\) terminal sets. We may retain
+duplicates. Thus the number of descriptions is bounded by
+\[
+ F=(k+1)W2^W(QW^{2W})^k .
+\]
+Each mean \(\mu_f\) is computable by uniform transitions. Construct a table of \(Q\) rows in
+\(\{0,1\}^Q\). For each test and each \(\sigma=\pm1\), maintain the product over completed
+rows \(x\) of
+\[
+                          1+\sigma\alpha(f(x)-\mu_f).
+\]
+For each new row choose its bits successively so the conditional expectation of the sum of
+these products, including the current row, never increases. At the start of a row its
+expected factor is one. For a partially assigned row the expected factor is computed by the
+same transition calculation, fixing the already assigned coordinates in their test order.
+Choose zero in a tie. Common dyadic denominators allow \(O(Q(k+vt)+\log F)\) bits for the
+sum. The final sum is at most \(2F\). A test with empirical error exceeding \(2\alpha\)
+would have a product greater than \(\exp(Q\alpha^2)\) by \(\ln(1+x)\ge x-x^2\) for
+\(|x|\le1/2\). Indeed, for the sign of the discrepancy
+the linear terms sum to more than \(2Q\alpha^2\) and the sum of
+squares is at most \(Q\alpha^2\). Require \(1+\lceil\log F\rceil<Q\alpha^2\), sufficient to exclude this.
+
+Now choose a uniform row, and use its bits at the independently hashed coordinates. On an
+injective hash the induced test is on the table's list. Equation \eqref{eq:new4} proves
+\eqref{eq:new6}. The construction time is polynomial in \(F,Q\) and \(k\) for fixed \(W\),
+and \(\log F=O_{W,v}(k\log R)=o(L)\). No table is supplied as advice.
+Section~\ref{sec:space} gives an alternative that uses logarithmic workspace.
+
+\section{A thinning round with a fair completion}\label{sec:round}
+
+Start with any set \(T\) of unset coordinates and any values on the others. Compare a
+uniform filling of \(T\) with the following experiment. Independently sample the thinning
+and short-test assignment of Section~\ref{sec:short}. Keep the survivors \(S\subseteq T\)
+uniform and independent for this comparison and use the assignment on \(T\setminus S\).
+
+Take the decomposition from Section~\ref{sec:marks} on the current restricted word. For each
+mixing leaf the \(u\) complete blocks have at most \(bu\le k\) marked positions in total.
+Conditional on an injective thinning hash there, each block keeps all its marks with
+probability at least \(R^{-b}\), and these events are \(2v\)-wise independent, since their
+marked sets are disjoint with size at most \(b\). Their count has mean at least
+\(uR^{-b}=R^2\). Thus with \(z=\lfloor R^2/2\rfloor\), \eqref{eq:new4}, \eqref{eq:new5} and
+a union bound over leaves give
+\begin{equation}\label{eq:new7}
+\Pr[\text{some mixing leaf has fewer than }z\text{ surviving blocks}]
+        \le\beta=k\big(k^2 L/Q+D_v R^{-2v}\big).
+\end{equation}
+This estimate needs injectivity on the selected positions of one leaf at a time.
+
+Fix a successful thinning. Under each comparison law condition on \emph{all} values on
+\(T\setminus S\). Write \(V\) for the vector of discarded values,
+\(W_0\) for the surviving single-bit leaves and \(M_j\) for the
+mixing outputs. The fair completion uses disjoint bits across
+leaves. Hence for each supported \(v_0\) the conditional joint law is
+\[
+ \mathcal L(W_0)\otimes\bigotimes_j\mathcal L(M_j\mid V=v_0).
+\] By
+Lemma~\ref{lem:blocks} we can replace the outputs at the mixing leaves by independent
+uniform elements of their respective subgroups for total TV cost at most \(k\zeta(z)\). The resulting product law is independent of \(v_0\),
+because each subgroup was determined before this round. Average
+the bound separately under the two laws of \(V\).
+
+Couple the replacement elements and the still-fair single-bit leaves identically in the two
+comparisons. For each fixing of these common values and any event of the final product, the
+remaining test is now on at most \(k\) individual discarded coordinates. Its width is at
+most \(g\), by storing the current group element. All discarded values within mixing leaves have disappeared from this test. The assignment seed is independent of the thinning, so
+\eqref{eq:new6} bounds the difference by \(\delta_s\). We have proved the one-round TV bound
+\begin{equation}\label{eq:new8}
+e_*=\beta+2k\zeta(z)+\delta_s.
+\end{equation}
+No assertion that different pieces of a pseudorandom assignment are independent was needed.
+
+\subsection{The generator and its seed length}
+
+Begin with every coordinate unset. Repeat the round \(h=\lceil2L/t\rceil\) times with
+mutually independent seeds, assigning the dropped coordinates permanently. Set any final
+survivors to zero. Compare the experiments with the first \(i\) rounds followed by a uniform
+completion for \(0\le i\le h\). In the experiment stopping after
+round \(i-1\), draw a fresh thinning but ignore it when completing
+the string. Conditional on the common history through round \(i-1\),
+the two experiments now differ exactly as in \eqref{eq:new8}.
+The decomposition may change with that history. A fixed position survives
+all rounds with probability \(R^{-h}\). The resulting error is at most
+\begin{equation}\label{eq:new9}
+h e_* + nR^{-h}.
+\end{equation}
+The seed length on this branch is exactly
+\begin{equation}\label{eq:new10}
+h(3+2bv)\log Q= h(3+2bv)4vt= O_{G,a}(L).
+\end{equation}
+Indeed \(ht\le 2L+t\le3L\). The fresh seeds of length \(O(\log L)\) and the retention rate \(1/R\) give this seed bound.
+
+Check \(t\ge1\) before dividing by \(t\). Use a uniform \(n\)-bit string instead if \(t<1\),
+the table size inequality of Section~\ref{sec:short} fails or \eqref{eq:new9} exceeds the
+smaller of \(L^{-a}\) and any additional tolerance. These are explicit integer or rational
+checks, taking a dyadic lower tolerance for any fixed real tolerance. For fixed parameters
+only finitely many lengths require the fallback. Indeed
+\(\beta=O_{G,a}(R^{5J-4v}+R^{J-2v})\), the mixing term in \eqref{eq:new8} decays faster than
+any fixed negative power of \(R\), and \eqref{eq:new8} is \(O_{G,a}(R^{-v})\). Equation
+\eqref{eq:new9} is \(O_{G,a}(L^{1-v/(2J)}+2^{-L})=o(L^{-a})\). The algorithm uses only
+\(n\), the fixed parameters and the seed. All computations are polynomial time in \(n\).
+This proves the polynomial-time assertion of Theorem~\ref{thm:group}.
+
+\subsection{A logarithmic-workspace implementation}\label{sec:space}
+
+Theorems~\ref{thm:main} and~\ref{thm:group} can also be realized with \(O(\log(2n))\) work bits, with constants
+depending on the fixed parameters. The greedy table algorithm in Section~\ref{sec:short}
+suffices for polynomial time. The following alternative avoids storing that table or its
+list of weights.
+
+Keep all parameters unchanged, set \(d=4k\), and enumerate the field seeds of
+Section~\ref{sec:2} to generate candidate \(Q\)-by-\(Q\) binary tables. The distribution
+over candidate tables has bias at most \(\theta=2^{-4dk}\) on the \(Q^2\) entries. Search
+deterministically through the field seeds for the first table with error at most
+\(\alpha=R^{-v}\) on every test of the Section~\ref{sec:short} list. No bits for this search
+enter the random seed of the generator.
+
+For a fixed test of uniform mean \(\mu\), write \(Z=Q^{-1}\sum_i(f(\mathrm{row}_i)-\mu)\). On a genuinely uniform table,
+\[
+                   \mathbb E Z^{2d}\le d^{2d+1} Q^{-d}.
+\]
+As in \eqref{eq:new5}, only tuples with at most \(d\) distinct row indices contribute, and
+the absolute expectation of each is at most one. The sum of the absolute Walsh coefficients
+of \(Z\) on the table cube is at most \(2^k\). Indeed each centered row test has this bound
+and averaging preserves it. Multiplication convolves Walsh coefficients, so the
+corresponding sum for \(Z^{2d}\) is at most \(2^{2dk}\). Thus the small-bias candidate law
+changes the moment by at most \(2^{-2dk}\). Markov's inequality and a union bound show
+existence as soon as
+\[
+              F\big(d^{2d+1}R^{-2vd}+2^{-2dk}R^{2vd}\big)<1 .
+\]
+For fixed \(W\), \(\log F=4vkt+O_W(k+\log k)\). The first term including \(F\) has logarithm
+\((-4v+8J)kt+O_{W,J}(k+t)\), which tends to minus infinity. The second has logarithm
+\(-8k^2+O_{W,v}(kt)\), also tending to minus infinity. We may fall back to uniform for the
+finitely many lengths failing this check.
+
+The field degree \(j=\lceil\log(Q^2/\theta)\rceil\) is \(O(k^2+\log Q)=O(L)\). Enumerating
+the \(2^{2j}\) candidates takes polynomial time in \(n\). A table entry is obtained by
+powering in the field given the candidate seed and the entry index. To verify a candidate,
+enumerate the tests individually, allowing duplicates. Each description takes \(O_W(k\log
+Q)\) bits. One can count uniform acceptances over at most \(2^k\) inputs and empirical
+acceptances over \(Q\) rows with \(O(k+\log Q)\)-bit counters. The field search and
+polynomial arithmetic use \(O(j)\) bits by long division and repeated multiplication. Reuse
+this space and retain just the successful field seed. To emit a coordinate, scan the round
+seeds to the first round dropping that coordinate, using zero if none does. All rational
+checks in Sections~\ref{sec:short}--\ref{sec:round} fit in \(O_{G,a}(L)\) bits, since
+\(k^2\le L\), \(kt=O_J(L)\), \(z\le L\) and \(ht=O(L)\). For example the denominator in the
+mixing estimate has
+\(O_g(1+z)\) bits, and the two terms in the table existence test
+use \(O_{G,a}(k^2+kt)\) bits. The uniform fallback copies its seed.
+This proves the space claim for Theorem~\ref{thm:group}.
+
+\section{The outer restriction for width three}\label{sec:outer}
+We now allow noninvertible transitions. The construction uses three
+independent seeds. Here and through Section~\ref{sec:9} the letters
+\(R,K,d\) and the other sampling parameters are local to the outer
+construction. We keep the error terms separate so that we can also
+give explicit numbers for the ordered case.
+
+Fix \(0<\gamma\le\min(1/100,\varepsilon/20)\) dyadic. For
+Theorem~\ref{thm:main} set
+\[
+ H=8L,\quad R=rL,\quad d=\lceil\log(L/c)\rceil,\quad
+ p=2^{-d},\quad \Delta=2^{-C_0L},\quad B_*=M+3 .
+\]
+The positive integers \(M,K,C_0\), positive even integer \(r\) and
+dyadic constants \(c,\tau>0\) are selected in
+Section~\ref{sec:choose}. In particular \(c/(2L)\le p\le c/L\).
+Use the following rule whenever the numerical bounds in that section
+pass, copying \(n\) fair seed bits otherwise.
+\begin{enumerate}
+\item Generate \(nd\) bits with bias at most \(\Delta\) as in
+Section~\ref{sec:2}. Split into \(n\) consecutive words of length
+\(d\). Let \(T\) consist of positions with all-one words.
+\item Independently generate \(n\) bits \(X\) of bias at most
+\(\Delta\) by the same method. Use \(X_i\) at \(i\notin T\).
+\item At \(i\in T\) use \(Y_i\), where \(Y\) is an independent
+length-\(n\) output of Theorem~\ref{thm:group} at \(a=1\) and
+additional tolerance \(\gamma\), for the fixed group
+\begin{equation}\label{eq:joint}
+ G_*=(S_3)^{3K}\times (C_2)^{3(K+1)} .
+\end{equation}
+\end{enumerate}
+Denote the output law by \(G\) and its counterpart with independent
+fair live bits by \(D\). For fixed \(T\) every parity touching a live
+bit averages to zero under the latter law, and the other nonempty
+parities retain the bound for \(X\). Thus \(D\) is \(\Delta\)-biased.
 
 For any set \(A\) of positions the event \(A\subseteq T\) specifies
 \(d|A|\) raw bits. Its indicator is a product of factors
@@ -204,6 +563,15 @@ Consequently, expectations of multilinear polynomials in the live indicators dif
 independent Bernoulli-\(p\) expectations by at most \(\Delta\) times their coefficient sum
 in absolute value. These estimates are on the mask and on \(X\) separately. We will never
 condition the mask on success of a branching program.
+
+All estimates below concern a fixed test, analyzed in its own
+layer order. The two bias bounds and \eqref{eq:2} hold on arbitrary
+coordinate sets. No rearrangement by the sampler is required.
+For the estimates take \(M\ge8,\ B_*\ge M+3,\ R\ge4\) even,
+\(n2^{-H}\le1\), and \((1+p)^H\le2\). Write \(P_0=(n+2)^2\).
+We use \(\rho\) to bound both errors in the suffix analysis,
+\(\phi\) for the probability of a failed restriction and \(\xi\)
+for the error on the tuple in \eqref{eq:joint}.
 
 \section{Three-state structure}\label{sec:3}
 
@@ -362,13 +730,16 @@ latter assertion for repeated transpositions uses the uniform parity of at least
 \begin{lemma}[Mixing of the conditional transition matrix]\label{lem:mix} If the stretch
 contains more than \(R\) units then
 \begin{equation}\label{eq:4}
-\E_{T,X}\|A(T,X)-J\|_{\rm op}\le 2^{-200}.
+\E_{T,X}\|A(T,X)-J\|_{\rm op}\le \tau.
 \end{equation}
-This also holds when \(X\) is fully uniform. The norm is the Euclidean operator norm.
+Here we require
+\begin{equation}\label{eq:mixcheck}
+ 2(1-p/4)^{R/2}+2(5/4)^{R/2}\Delta+2^{R+1}\Delta\le\tau^2 .
+\end{equation}
+Bound \eqref{eq:4} also holds when \(X\) is fully uniform. The norm is the Euclidean operator norm.
 \end{lemma}
 
 \begin{proof}
-
 On the two-dimensional sum-zero space, take the first \(R\) units and pair them in order.
 Designate one raw bit in each pair as follows. When a 3-cycle is present, choose its bit.
 If live, averaging that unit contracts all lengths by \(1/2\), by the two nontrivial cube
@@ -393,18 +764,18 @@ of the left side of \eqref{eq:4} by
 \[
  2(1-p/4)^{R/2}+2(5/4)^{R/2}\Delta+2^{R+1}\Delta.
 \]
-Here \(pR/8\ge 1024\), which proves \eqref{eq:4}. The estimate is uniform in the number of
+Thus \eqref{eq:mixcheck} proves \eqref{eq:4}. The estimate is uniform in the number of
 raw bits per unit.
 \end{proof}
 
 Conditional on \(T,X\) the mean matrices of disjoint live segments multiply exactly,
 because their remaining bits are independent. Replacing the mean of one long stretch by
-\(J\) in an acceptance calculation thus costs at most \(2\cdot2^{-200}\) in expectation.
+\(J\) in an acceptance calculation thus costs at most \(2\tau\) in expectation.
 Indeed, the entering probability row has norm at most one and the terminal acceptance
 column has norm at most \(\sqrt3\), even if both depend on \(T,X\). No conditional
 small-bias claim is being made. The same replacement works for a single entry test, also
 in a product with a disjoint stretch test and slot indicators, at cost at most
-\(2^{-200}\) per stretch. This estimate concerns the state transition matrix. Products of
+\(\tau\) per stretch. This estimate concerns the state transition matrix. Products of
 cycles alone, for instance, always lie in the alternating subgroup.
 
 \section{Choosing a suffix and certifying erasure}\label{sec:5}
@@ -417,11 +788,11 @@ have mass in \([M,M+1]\). Minimality within a suffix is the same as original min
 for intervals it contains. When a prefix was discarded, denote by \(F\) the event that the
 suffix map on all three states is nonconstant. We claim
 \begin{equation}\label{eq:5}
-\Pr_{U_n}(F),\ \Pr_D(F)\le 1/128 .
+\Pr_{U_n}(F),\ \Pr_D(F)\le \rho .
 \end{equation}
 
 Omit nonsingletons with more than \(H\) strict interior slots, losing mass at most
-\(N2^{-H}\). Divide the rest into two classes. One consists of adjacent markers whose
+\(n2^{-H}\). Divide the rest into two classes. One consists of adjacent markers whose
 intervening stretch has more than \(R\) units. The other consists of all remaining
 markers. Take the class of larger mass \(\Lambda\), so \(\Lambda\ge M/2-1\). Let \(Z\)
 count its events \(C_I\), and put \(\mu=\E_{U_n}Z\). By \eqref{eq:3}, \(\mu\ge\Lambda/16\).
@@ -443,20 +814,26 @@ error at most \(\epsilon\), the error in the second moment about the
 \((s^2+2\mu s)\epsilon\le3s^2\epsilon\).
 For the second class each individual event depends on at most \(H+2\) slot bits and at
 most \(\max(R,3(H+1))\) parities. The probability of each event or intersection of two
-events changes by at most \(2^{2(R+4H+6)}\Delta\) under \(D\). Even multiplying by
-\(4N^2\) gives less than one.
+events changes by at most \(2^{2(R+4H+6)}\Delta\) under \(D\). Thus the increase in the centered moment is at most
+\(4(n+1)^2 2^{2(R+4H+6)}\Delta\).
 
 For the first class there are at most \(M+1\) events since their weights are one. In
 products of two distinct events their permutation stretches are disjoint, though a slot
 may be shared. Change the mean matrices of those stretches to \(J\) both under \(D\) and
 under uniform sampling, using \eqref{eq:4}. The remaining constraints specify at most four
-slot bits. The error per event or pair is at most \(4\cdot2^{-200}+\Delta\), with
-identical events counted once. This too adds less than one to the centered second moment.
+slot bits. The error per event or pair is at most \(4\cdot\tau+\Delta\), with
+identical events counted once. We therefore impose the two checks
+\begin{equation}\label{eq:centers}
+ 4(n+1)^2 2^{2(R+4H+6)}\Delta\le1,\qquad
+ 4(M+2)^2(4\tau+\Delta)\le1 .
+\end{equation}
 In both cases we used \(\mu\) from uniform sampling as the center. Thus either law gives
 \[
- \Pr(F)\le\Pr(Z=0)\le (5\Lambda+1)256/\Lambda^2<1/128.
+ \Pr(F)\le\Pr(Z=0)\le (5\Lambda+1)256/\Lambda^2\le\rho.
 \]
-An arbitrary transition after a constant map preserves constancy. This proves \eqref{eq:5}.
+For the last step require \(256(5x+1)/x^2\le\rho\) at
+\(x=M/2-1\) and use monotonicity. Any transition after a constant
+map preserves constancy. This proves \eqref{eq:5}.
 
 Call the retained suffix \(S\). To evaluate it from a specified state, add the fixed
 endpoints of Section~\ref{sec:3}. At most two new markers can be introduced, one starting
@@ -469,11 +846,11 @@ two. A constant acceptance predicate may always be removed separately.
 
 For a fixed input state \(a\) of \(S\), write \(S_a\) for its acceptance indicator. We prove
 \begin{equation}\label{eq:6}
-\left|\E_D S_a-\E_{U_n} S_a\right|\le1/128.
+\left|\E_D S_a-\E_{U_n} S_a\right|\le\rho.
 \end{equation}
 If a permutation stretch has more than \(R\) units, replace the \emph{last} such stretch
-by \(J\) in the two expectations. By \eqref{eq:4} the total error is less than
-\(2^{-197}\). This makes its outgoing state uniformly distributed independently of the
+by \(J\) in the two expectations. By \eqref{eq:4} the total cost is at most \(4\tau\). This
+makes its outgoing state uniformly distributed independently of the
 prefix, so it suffices to analyze the tail from each of its three possible states. Use
 fresh fixed endpoints. Now all stretches have at most \(R\) units. All but at most
 \(3B_{*}\) have at most three units. The two endpoints can also bound a single stretch
@@ -482,7 +859,7 @@ when there are no actual slots.
 Call a gap a \emph{candidate} if it contains a marker and has no compulsory interior slot.
 For any such gap \(e=[i,j]\) let \(k_e=j-i-1\) and \(w_e=2^{-k_e}\). Let \(A_e\) be the
 slot event that the endpoints reset and the interior skips. Include the artificial
-endpoints when needed. There are at most \((2N)^2\) candidates. The following
+endpoints when needed. There are at most \(P_0\) candidates. The following
 deterministic estimate is useful also for the final restriction.
 \begin{equation}\label{eq:7}
 \sum_e w_e\le6B_{*} .
@@ -494,11 +871,11 @@ the containing gaps have \(u+v\ge1\) and weight \(2^{1-u-v}\). Their sum is at m
 
 Call a candidate short when \(k_e\le H\). An actual long exceptional gap requires \(H\)
 specified skips, so the probability of any such gap under either law is at most
-\((2N)^2(2^{-H}+\Delta)<2^{-90}\). Let \(\mathcal A\) be the set of short candidates that
+\(P_0(2^{-H}+\Delta)\). Let \(\mathcal A\) be the set of short candidates that
 occur, and \(V=|\mathcal A|\). In any simultaneously possible selection their open
 interiors are disjoint. For \(k\ge1\), summing the probabilities of simultaneous selections yields
 \begin{equation}\label{eq:8}
-\E\binom Vk\le (6B_{*})^k/k!+(2N)^{2k}\Delta.
+\E\binom Vk\le (6B_{*})^k/k!+P_0^k\Delta.
 \end{equation}
 Indeed each simultaneous event is a subcube on the slot bits, of uniform mass at most the
 product of the \(w_e\)'s. For the hybrid \(D\) there is one additive \(\Delta\)
@@ -513,9 +890,13 @@ function \(f_A\) agreeing with the answer when \(A\) is exactly the actual excep
 set, including absence of long exceptional gaps. If the event is impossible, set
 \(f_A=0\). With endpoint labels fixed for the selected gaps, every clean region between or
 outside them has the single parity description of Lemma~\ref{lem:clean}. Its terminal
-state is determined from the entering member of the bounding pair and that parity. If a
-bounding reset has image size one, no incident clean gap is possible, and the state there
-is already known.
+state is determined from the entering member of the bounding pair and that parity. A chosen rank-one reset fixes the state.
+A singleton marker rules out every incident clean gap, whatever
+label was chosen. For instance, the slot with maps \((0,0,0)\) and
+\((0,1,1)\) is a singleton marker, yet the second map distinguishes
+0 from 1 after an optional swap of these states from start 0.
+At a shared endpoint apply the chosen reset once and pass its
+resulting state directly to the next gap.
 
 Inside each selected gap the interior slots use the identity. Multiply its permutation
 units and then apply the fixed right reset. The initial pair and the output coding are
@@ -530,7 +911,7 @@ For any \(A\subseteq J_0\) with \(|J_0|\le K\), consider
 On each of the at most \(2^{2K}\) endpoint-label branches this is a function, including
 the branch indicator, of at most
 \begin{equation}\label{eq:9}
-2K+K(H+2)+(K+1)+3K(H+1)+3B_{*}R\le 2^{90}L
+s_0=2K+K(H+2)+(K+1)+3K(H+1)+3B_{*}R
 \end{equation}
 parities. The last two terms count the short stretches in the chosen gaps and an allowance
 for every longer stretch in the whole program. Only feasible \(A\)'s need to be
@@ -557,26 +938,27 @@ absolute error from the true answer is bounded by
 using \(\binom Vk\le\binom VK\binom Kk\) for \(k\le K\le V\). Thus under each law the
 expectation error is at most
 \[
- 2^{-90}+2\cdot 3^K\big[(6B_{*})^K/K!+(2N)^{2K}\Delta\big]<2^{-80}.
+ P_0(2^{-H}+\Delta)+2\cdot 3^K\big[(6B_{*})^K/K!+P_0^K\Delta\big].
 \]
-Here \(18e B_{*}/K<1/32\) and \(K!\ge(K/e)^K\). In particular, no large polynomial is
+In particular, no large polynomial is
 multiplied by the probability of a long exceptional gap on the event \(V\le K\).
 
 Expand the outer membership tests as products of indicators and apply \eqref{eq:9}
-termwise. There are at most \((K+1)(2N)^{2K}\)
+termwise. There are at most \((K+1)P_0^K\)
 choices of \(J_0\), at most \(2^K\) choices of \(A\) for each, and
 at most \(2^{2K}\) endpoint labelings. The difference of the two expectations of \(P\) is bounded by
 \[
- (K+1)(2N)^{2K} 2^{3K+2^{90}L}\Delta <2^{-80}.
+ (K+1)P_0^K 2^{3K+s_0}\Delta.
 \]
-Together with the single possible replacement by \(J\), this proves \eqref{eq:6}. The
-argument did not need to condition a small-bias string on having a prescribed exceptional set.
-
-For clarity, the largest multiplier charged to \(\Delta\) in this
-argument is bounded by \(2^{(33+7K+2^{90})L}\), using
-\(2N\le 2^{2L}\). This also dominates the multipliers in the mixing
-and second moment estimates. Since \(33+7K+2^{90}<2^{91}\),
-each such error is smaller than \(2^{-1000}\).
+Adding the two truncation costs and the replacement by \(J\)
+proves \eqref{eq:6} provided that
+\begin{equation}\label{eq:meancheck}
+\begin{aligned}
+ &4\tau+2P_0(2^{-H}+\Delta)+4\cdot3^K
+     \big[(6B_*)^K/K!+P_0^K\Delta\big]\\
+ &\hspace{4em}+(K+1)P_0^K2^{3K+s_0}\Delta\le\rho .
+\end{aligned}
+\end{equation}
 
 \section{Filling the live bits and recombining}\label{sec:7}
 
@@ -614,13 +996,14 @@ We have \((1+p)^H\le 2\). For long candidates test just their first \(H\) interi
 For short ones use \eqref{eq:7} and Markov's inequality. The failure probability for one list is at most
 \begin{equation}\label{eq:10}
 \begin{split}
- &(2N)^2(2^{1-H}+2\Delta)\\
- &\quad +(12B_{*}+2(2N)^2\Delta)/K\\
- &\quad +(H+2)\left(24p B_{*}+2(2N)^2\Delta\right).
+ &P_0(2^{1-H}+2\Delta)\\
+ &\quad +(12B_{*}+2P_0\Delta)/K\\
+ &\quad +(H+2)\left(24p B_{*}+2P_0\Delta\right).
  \end{split}
 \end{equation}
-Three times \eqref{eq:10} is less than \(1/32\). For example \(12B_{*}/K=12/2048\) and
-\(24pB_{*}(H+2)\le24\cdot102\cdot2^{-25}\).
+We require three times \eqref{eq:10} to be at most \(\phi\).
+This accounts for all starts without requiring independence between
+the lists.
 
 \subsection{A permutation program for the joint answer}
 Fix a successful restriction. Any exceptional gap arising in any
@@ -640,25 +1023,28 @@ Read the registers in temporal order in the terminal output function.
 At a shared endpoint the state passes directly to the next gap.
 
 There are at most \(K\) products and \(K+1\) parities per start.
-Even if a bit updates several registers, each choice still acts by a
-permutation on their direct product. The three lists together use
-\[
- (6^K2^{K+1})^3\le6^{3(2K+1)}\le W
-\]
-states. Hence \emph{any Boolean test of the three acceptance bits}
-is a permutation program in the original order. Positions outside
-the live suffix may act by the identity. In particular we can test
-the event \(H_{\rm diff}\) that the three answers disagree. We need
-only \(H_{\rm diff}\subseteq F\) in \eqref{eq:5}. The three final states
-themselves may differ even when the answers agree.
+Expand compressed transposition runs back into the original layers.
+At each layer assemble the actions into a tuple in \eqref{eq:joint},
+using identity wherever the bit is unused. Fixed factors may be
+pushed to the end within each register. Even when a coordinate
+affects different registers in different roles, this uses only one
+occurrence of that coordinate in a read-once word. The output vector
+is a deterministic function of its full product.
+
+In particular we can test \(H_{\rm diff}\), the event that the
+three acceptance bits disagree. Marginal estimates alone would
+miss this event. Uniform distributions on \(\{000,111\}\) and
+\(\{001,110\}\) have the same marginals but opposite disagreement
+probabilities. We use only \(H_{\rm diff}\subseteq F\) in
+\eqref{eq:5}, since different states can give the same answer.
 
 \subsection{Combining the estimates}
-
-The independent seed for \(Y\) remains uniform after fixing the
-restriction. Section~\ref{sec:8} gives error at most \(1/512\) on successful
-restrictions. Charging one on failure and averaging gives
+Condition on the restriction. The independent seed for \(Y\)
+remains uniform. Suppose every event of the joint answer has
+error at most \(\xi\) on successful restrictions. Charging one on
+failure and averaging gives
 \begin{equation}\label{eq:11}
-|\Pr_G(E)-\Pr_D(E)|\le\eta,\qquad \eta=1/32+1/512
+ |\Pr_G(E)-\Pr_D(E)|\le\eta,\qquad \eta=\phi+\xi
 \end{equation}
 for each such test \(E\). Fix a suffix start \(a\), using the true
 start if there is no cut. With a cut the full answer can differ from
@@ -671,14 +1057,123 @@ full answer under \(U\), we obtain from \eqref{eq:5}, \eqref{eq:6} and \eqref{eq
 \[
 \begin{aligned}
  |\E_G B-\E_U B|
- &\le (1/128+\eta) +\eta +1/128 +1/128\\
- &=3/128+2\eta=23/256.
+ &\le (\rho+\eta)+\eta+\rho+\rho=3\rho+2\eta .
 \end{aligned}
 \]
-With no cut we can omit the first and last terms. This proves the claimed error bound for
-the main construction, subject to the permutation estimate below.
+With no cut we may omit the first and last terms.
 
-\section{The permutation generator}\label{sec:8}
+\subsection{Choosing the width-three parameters in logarithmic space}\label{sec:choose}
+Set \(\rho=\phi=\xi=\gamma\). Theorem~\ref{thm:group} supplies
+the last of these bounds by postprocessing the joint product.
+Here are effective choices for the other two.
+\begin{enumerate}
+\item Increase \(M\) from 8 until \(256(5x+1)/x^2\le\gamma\)
+at \(x=M/2-1\). Put \(B_*=M+3\).
+\item Take \(K\) large enough that
+\(36B_*/K<\gamma/4\) and \(4(18B_*)^K/K!<\gamma/4\).
+Take \(c\) a negative power of two at most \(1/16\) such that
+\(720cB_*<\gamma/4\). Then \((1+p)^H\le e^{8c}<2\).
+\item Take dyadic \(\tau>0\) with \(4\tau<\gamma/4\) and
+\(16(M+2)^2\tau<1/2\). Choose even \(r\) making \(cr/16\)
+integral and \(2\cdot 2^{-cr/16}<\tau^2/2\).
+\item Take \(C_0\) at least ten larger than
+\(\max\{r,2+2(r+32),34K+3B_*r,3\}\).
+\end{enumerate}
+For a given length check \eqref{eq:mixcheck}, \eqref{eq:centers},
+\eqref{eq:meancheck} and three times \eqref{eq:10}, using the
+following upper bound in place of the first term of
+\eqref{eq:mixcheck}.
+\[
+ 2(1-p/4)^{rL/2}\le 2e^{-prL/8}\le 2\cdot 2^{-cr/16}.
+\]
+These tests depend only on \(n\) and the fixed constants. All pass
+eventually. Indeed \(P_0\le2^{2L+2}\), \(H+2\le10L\) and
+\((5/4)^{R/2}\le 2^R\). In the terms multiplied by \(\Delta\),
+the slopes in \(L\) of the exponents are bounded by the maximum
+in step 4, using \eqref{eq:9}. All these terms vanish, as do the
+polynomial multiples of \(2^{-H}\). The remaining contributions
+to \eqref{eq:meancheck} total less than \(\gamma/2\), and those
+to three times \eqref{eq:10} are at most
+\(36B_*/K+720cB_*<\gamma/2\).
+
+The error is at most \(7\gamma\le\varepsilon\). The two field
+degrees for lengths \(n\) and \(nd\) are \(O_\varepsilon(L)\).
+With the group seed this gives \(O_\varepsilon(L)\) seed bits,
+including the finitely many fallback lengths after enlarging the
+constant. The checks use rational numbers of \(O_\varepsilon(L)\)
+bits. In particular we use the constant bound just proved and the
+bound 2 for \((1+p)^H\). Direct evaluation of
+\((1-p/4)^{rL/2}\) would require a denominator of
+\(\Theta_\varepsilon(L\log L)\) bits, since its reduced denominator
+is \(2^{(d+2)rL/2}\). The sampler can regenerate
+every coordinate using Section~\ref{sec:space} and the two field
+seeds, proving Theorem~\ref{thm:main} also in logarithmic space.
+
+\section{The explicit ordered baseline}\label{sec:8}
+When the variable order is supplied, route the \(i\)th output to
+position \(\pi(i)\). The following construction gives an exact
+seed formula at each length. Here \(L_0=\lceil\log\max(2,n)\rceil\)
+can be one smaller than \(L\).
+
+\begin{proposition}[Ordered width three]\label{prop:ordered}
+There is an explicit unweighted generator for the supplied order
+with error at most \(1/4\) and seed length
+\begin{equation}\label{eq:seed}
+ s(n)=\min\{n-t,\ 4m+2+4rL_0\},\qquad
+ t=\max(0,\lfloor(n-7)/4\rfloor).
+\end{equation}
+The second branch alone has error at most \(23/256\).
+\end{proposition}
+For this construction take the following parameters, with \(r\)
+now counting steps of a walk.
+\[
+\begin{aligned}
+ N&=2^{L_0}, & H&=100L_0, & R&=2^{60}L_0,\\
+ M&=2^{20}, & B_*&=2^{21}, & K&=2^{32},\\
+ d&=46+\lceil\log L_0\rceil, & p&=2^{-d}, & C_0&=2^{100},\\
+ g&=9(2K+1), & W&=2^g, & r&=2^{16}(12+3g).
+\end{aligned}
+\]
+Put \(\Delta=2^{-C_0L_0}\). Let \(m\) be the least integer of the form
+\(2\cdot3^j\), \(j\ge0\), at least \((C_0+10)L_0\).
+Use the outer mask and assignment of Section~\ref{sec:outer} with
+two independent seeds of \(2m\) bits each, since \(nd\le2^{10L_0}\).
+For explicit sampling take the field of \(2^m\) elements in the polynomial basis modulo
+\(z^{2a}+z^a+1\), \(a=3^j\), \(m=2a\). The modulus is \((z^{3a}-1)/(z^a-1)\) and takes the value one
+when \(z^a=1\). Its roots therefore have order \(3^{j+1}\). The order of 2 modulo
+\(3^{j+1}\) is \(2\cdot3^j\), since \(4-1=3\) and cubing \(1+3^e u\) for \(e\ge1\),
+\(3\nmid u\), increases the valuation of the difference from 1 by exactly one. Raising to
+an exponent prime to 3 leaves that valuation unchanged. Thus the orbit of each root under
+squaring has size \(m\), proving irreducibility.
+
+To check the outer estimates take \(\tau=2^{-200}\),
+\(\rho=1/128\) and \(\phi=1/32\).
+Here \(2^{-47}/L_0\le p\le 2^{-46}/L_0\), so
+\((1+p)^H<2\) and \(pR/8\ge1024\).
+The first term of \eqref{eq:mixcheck} is at most \(2e^{-1024}\).
+The expression \(256(5x+1)/x^2\) is below \(1/128\) at
+\(x=M/2-1\), and \(16(M+2)^2\tau<1/2\).
+For \eqref{eq:meancheck} use \(P_0\le(2N)^2\),
+\(P_0 2^{-H}<2^{-90}\), \(s_0\le2^{90}L_0\) and
+\(18eB_*/K<1/32\) with \(K!\ge(K/e)^K\).
+Each multiplier of \(\Delta\) in these bounds, \eqref{eq:centers}
+and three times \eqref{eq:10} is at most \(2^{2^{91}L_0}\),
+by \(2N\le2^{2L_0}\) and \(33+7K+2^{90}<2^{91}\).
+Each such term is below \(2^{-1000}\). The remaining terms in the
+three-list failure bound total at most
+\[
+ 3\big(12/2048+24\cdot102\cdot2^{-25}+2^{-90}\big)<1/32.
+\]
+Thus no fallback is needed for these outer estimates.
+
+The product register in \eqref{eq:joint} uses
+\((6^K2^{K+1})^3\le6^{3(2K+1)}\le W\) states, with both transitions
+permutations at every layer. It suffices to fool each terminal event
+with \(\xi=1/512\). This gives \(3/128+2(1/32+1/512)=23/256\).
+Theorem~\ref{thm:group} also gives this error for a hidden order with
+these outer constants, using its own seed length. The specific
+\(2+4rL_0\) bits in \eqref{eq:seed} come from the following ordered
+recursion.
 
 We give the permutation generator explicitly to specify every seed
 length and the error used above. This is the recursive construction
@@ -723,13 +1218,13 @@ Use \(r\) independent labels in succession for an edge. Its nontrivial norm is b
 \[
  (1-2^{-16})^r\le 2^{-12-3g}=:\lambda.
 \]
-\par Define \(Y_0\) on two seed bits to output the first bit. For \(j=1,\ldots,L\), parse
+\par Define \(Y_0\) on two seed bits to output the first bit. For \(j=1,\ldots,L_0\), parse
 a seed as \(z,u\) of lengths \(2+4r(j-1),4r\). Set
 \[
  Y_j(z,u)= Y_{j-1}(z)\ \Vert\ Y_{j-1}(\operatorname{walk}(z,u)).
 \]
 The symbol \(\Vert\) denotes concatenation. The right child uses the endpoint of the
-stated \(r\)-step walk. The filler is the first \(n\) bits of \(Y_L\).
+stated \(r\)-step walk. The filler is the first \(n\) bits of \(Y_{L_0}\).
 
 \subsection{Error of recursion}
 
@@ -782,10 +1277,14 @@ since \(16\lambda w^3\le1\). Applying the bound to a unit start row and acceptan
 indicator gives error at most \(8\lambda w^3\le1/512\). The two subtrees share their child
 seed length, so each level adds precisely \(4r\) bits to the seed. The error estimate is
 independent of depth. Walking down the recursion to compute any output bit takes
-polynomial time and \(O(L)\) working bits for the current seed, labels and counters, with
+polynomial time and \(O(L_0)\) working bits for the current seed, labels and counters, with
 constants fixed above.
 
-\section{A finite-length construction and the seed lower bound}\label{sec:9}
+\section{The shorter finite-length alternative}\label{sec:9}
+Use this alternative when \(n-t\le4m+2+4rL_0\), including ties.
+It uses the order in an essential way, since the state after a
+specified prefix is the only information about that prefix given to
+the rest of the program.
 
 If \(t=0\), return \(n\) fair bits. Otherwise put \(k=t+4\). Output independent uniform
 vectors \(a\) of length \(k\), \(b\) of length \(k+t-1\), followed by the \(t\) bits
@@ -815,11 +1314,9 @@ the average is
 This proves the remaining branch of \eqref{eq:seed}. Field arithmetic, the binary walks,
 and this bilinear map all admit uniform polynomial-time evaluation. No program or advice is used.
 
-For a lower bound on seed order, every subset parity is a width-two test. A support of at
-most \(n\) strings lies in a proper affine hyperplane of the \(n\)-cube. Some nonempty
-parity is then constant on the support, giving error \(1/2\). Thus any generator for the
-stated class with error below \(1/2\) uses at least \(\lceil\log(n+1)\rceil\) bits. This
-completes the proof of Theorem~\ref{thm:main}.
+Since \(m<3(C_0+10)L_0\), the seed length is at most
+\([12(C_0+10)+4r+2]L_0\). This completes
+Proposition~\ref{prop:ordered}.
 
 \section{Fourier mass at every level}\label{sec:10}
 
@@ -955,6 +1452,77 @@ Here \(\binom hk\ge(h/k)^k\) and \((1-2^{-b})^{2^b}\ge1/4\) by applying Bernoull
 inequality to the half power and squaring. Maximality of \(b\) gives \(\log(2n/k)<
 b+2+\log(b+1)\le4b\). This proves the lower bound and hence Theorem~\ref{thm:fourier}.
 
+\section{An obstruction to inverse-polynomial accuracy}\label{sec:C}
+The outer argument used only the bias of the assignment, independence
+from the mask and its inclusion probabilities. A short modular test
+already limits what those hypotheses can imply about fair resampling.
+This is compatible with Theorem~\ref{thm:group}, which constructs a
+specific distribution for such tests.
+
+\begin{mainthm}[Fair resampling]\label{thm:C} Fix an integer \(C\ge1\), put
+\(L=\lceil\log(2n)\rceil\) and \(k=8(C+1)L\), and take \(n\) large enough that \(k\le n\).
+There is an explicit \(2^{-CL}\)-biased assignment \(X\) on \(n\) bits with seed \(O_C(L)\),
+and a standard-order width-three permutation test \(f\), with the following property. For
+any mask \(T\) independent of \(X\), replace the coordinates in \(T\) by fresh independent
+fair bits to obtain \(D\). With \(j=|T\cap[k]|\),
+\begin{equation}\label{eq:newC1}
+\mathbb E_D f-\mathbb E_U f
+ =\frac49\,\mathbb E_T\left[4^{-j}\frac{1+(-1/2)^{k-j}}2-4^{-k}\right].
+\end{equation}
+If the marginal inclusion probabilities are at most \(p\), this is at least
+\begin{equation}\label{eq:newC2}
+\frac19\,4^{-pk}-\frac49\,4^{-k}.
+\end{equation}
+In particular the conclusion needs no independence between different mask positions.
+\end{mainthm}
+
+\begin{proof} Use \(f(x)={\bf1}_{|x_{[k]}|\equiv k/2\pmod3}\), computed by a cyclic counter
+on the Hamming weight of the first \(k\) coordinates. Write
+\[
+ g(x)=\cos(2\pi(|x_{[k]}|-k/2)/3),\qquad f=(1+2g)/3,\qquad \mu=\mathbb E_U f .
+\]
+On the first \(k\) positions draw two independent fair words and return the first if it
+passes \(f\), the second otherwise. On this block the output density relative to uniform is
+exactly \(1+f-\mu\). Use an independent field sampler as in Section~\ref{sec:2} at bias
+\(2^{-CL}\) on any remaining bits.
+
+The complex phase whose real part is \(g\) is a product of factors
+\(\frac12-\mathrm{i}\frac{\sqrt3}{2}(-1)^{x_j}\) over \(1\le j\le k\). Every Walsh
+coefficient has modulus at most \((\sqrt3/2)^k\). The nonempty biases on the first block are
+therefore at most \(\frac23(\sqrt3/2)^k\le2^{-CL}\), since \((\sqrt3/2)^8=81/256<1/2\).
+Independence gives the full assertion. The first block costs exactly \(2k\) seed bits.
+
+For fixed \(T\), resampling is the orthogonal conditional-expectation projection under
+uniform measure that averages the \(j\) live positions. Writing \(P_T\) for this projection,
+self-adjointness and
+idempotence give the excess acceptance as
+\[
+ \langle f-\mu,P_T f\rangle=\|P_T f-\mu\|_2^2 .
+\] Equivalently it is the sum of squared nonconstant Fourier coefficients supported off
+\(T\). Averaging the live factors of the phase gives \(2^{-j}\) times the centered phase on
+the remaining \(k-j\) bits. Its real part before the multiplier has second moment
+\((1+(-1/2)^{k-j})/2\) by the double-angle identity, and the original mean of \(g\) is
+\(2^{-k}\). This proves \eqref{eq:newC1}. The second moment is at least \(1/4\) and
+\(\mathbb E4^{-j}\ge4^{-\mathbb E j}\ge4^{-pk}\) by convexity, proving \eqref{eq:newC2}.
+\end{proof}
+
+For product thinning of density \(p\), the exact value is
+\begin{equation}\label{eq:newC3}
+\frac29\big[(1-3p/4)^k+(-1/2+3p/4)^k\big]-\frac49\,4^{-k}.
+\end{equation}
+Thus the exponential dependence on \(pk\) is genuine. With \(p=o(1)\), \eqref{eq:newC2}
+exceeds \(n^{-A}\) for every fixed \(A>0\) eventually. To get error \(n^{-A}\) from a
+universal guarantee at this fixed \(C\), \eqref{eq:newC2} requires \(\liminf p\ge
+A/(16(C+1))\) when \(0<A<16(C+1)\). The mask law in Section~\ref{sec:outer} has marginal
+upper bound \(p+\Delta\), which can be substituted throughout.
+
+Conditional on \(X,T\) the remaining test is still a width-three permutation program. Any
+independent filler which fools those programs to error \(\eta\) can lower \eqref{eq:newC2}
+by at most \(\eta\). In particular inverse-polynomial filler error cannot repair this
+example at vanishing density. The error already occurs in \emph{preservation of the mean},
+before the final substitution of the filler. It also explains why a small fixed constant
+error can coexist with this lower bound when the bias exponent is chosen very large.
+
 \section{Where the width-three argument ends}\label{sec:11}
 
 \begin{proposition}[Two distinguished inputs] Suppose a width-\(w\) segment maps a
@@ -1007,137 +1575,208 @@ randomness for the rounds gives acceptance one instead of \(2^{-a}\). Thus the c
 width in input order supplies no such round-order width bound. The proof of
 Theorem~\ref{thm:main} uses independent sources throughout.
 
-\section{A width-four obstruction for the one-step restriction}\label{sec:12}
-
-The proof for the main branch of Theorem~\ref{thm:main} used only small bias of the
-assignment, the inclusion estimates \eqref{eq:2}, independence of those two sources, and
-the guarantee of the independent permutation filler. At width four these hypotheses allow
-a distribution in which each
-input has many disjoint unsatisfied clauses in every group. Even an
-adaptive filling must touch all these clauses in at least one group.
-We arrange the required small bias by matching the first few moments
-of the number of unsatisfied clauses.
-
-\begin{theorem}\label{thm:limit} Fix an integer \(C\ge20\). At infinitely many lengths
-\(n\) there are a distribution \(X\) of bias at most \(n^{-C}\) and a standard-order
-width-four program \(B\) with the following properties.
-
-\begin{itemize}
-\item Under uniform bits \(B\) accepts with probability tending to one.
-\item Let a mask \(T\) independent of \(X\) satisfy \(\Pr[A\subseteq T]\le
-p^{|A|}+n^{-C}\) for every set \(A\), where \(p=o(1)\). Even if the replacement bits on
-\(T\) are chosen after seeing \emph{both} \(T\) and \(X\), the probability that any
-filling makes \(B\) accept tends to zero.
-\end{itemize}
-
-The distribution may be taken uniform on a polynomial-size multiset.
-\end{theorem}
-
-The multiset assertion is existential. The theorem rules out an
-extension that uses only the indicated distributional hypotheses.
-It leaves open the behavior of the particular field sampler at
-width four. For comparison, Derksen, Ivanov, Lee and Viola~\cite[Corollary 11]{DILV}
-give an obstruction for polynomial-width programs under product noise.
-
-\begin{proof} Fix \(b=4096(C+1)+1\), \(q=2^{-b}\). Take a sufficiently large multiple \(u\) of 1024. Set
+There is also a separate failure for a proposal to replace every reset by a rank-three
+reset. The three compulsory maps on \(0,1,2,3\), in order, are
 \[
- h=u/q,\quad a=u/1024,\quad m_0=4^u,\quad n=m_0 h b .
+             r=(0,1,2,2),\quad s=(0,1,1,3),\quad t=(0,0,2,3).
 \]
-Here \(2u\le\log n=2u+b+\log u+\log b\le3u\) for sufficiently large \(u\). Divide the
-input into \(m_0\) groups each containing \(h\) disjoint clauses of \(b\) bits. A clause
-fails exactly when all its bits are zero. A group succeeds if no clause fails, and \(B\)
-accepts when some group succeeds. In consecutive group and clause order the four states
-are global success, current group failed, current clause waiting for a one, and current
-clause satisfied. At clause boundaries the last bit also performs the deterministic
-boundary update. At a group boundary the final bit starts the next group unless already
-successful. This implements the OR of ANDs of ORs with width four. Uniform group success
-is \((1-q)^h\ge e^{-u/(1-q)}\ge e^{-4u/3}\). Uniform rejection is at most \(\exp(-(4e^{-4/3})^u)\).
+Each has rank three. The adjacent products \(rs=(0,1,1,1)\) and \(st=(0,0,0,3)\) have rank two, and \(rst=(0,0,0,0)\) has rank one. A
+rank-one witness allowing only skipped interior slots misses this whole merger. Conversely,
+the repetitions \((rs)^j\) have arbitrarily many rank drops measured on the separate blocks
+but transmit 0 and 1 distinctly forever. Thus counting a local drop as synchronization
+cannot replace the suffix erasure proof. The next theorem gives a distributional obstruction
+beyond either local example.
 
-\paragraph{Matching moments.} First construct a probability distribution \(\nu\) on the
-count of failed clauses in a group. Let \(\mu=\operatorname{Bin}(h,q)\). Writing \(R\) for
-the count under either law, we require
-\begin{equation}\label{eq:14}
-\nu([0,u/2))=0,\qquad 0\le\nu_j\le2\mu_j,\qquad
- \E_\nu R^d=\E_\mu R^d\quad(0\le d\le a).
+\section{An explicit width-four obstruction to adaptive filling}\label{sec:12}
+Derksen, Ivanov, Lee and Viola~\cite[Corollary 11]{DILV} give an
+obstruction for polynomial-width programs under product noise.
+Here the test has four states, and the replacement can depend on
+the sampled input and the entire mask.
+
+\begin{mainthm}[Adaptive filling]\label{thm:D} For every fixed integer \(C\ge20\) there are
+infinitely many lengths \(n\), a uniformly polynomial-time computable \(O_C(\log n)\)-seed
+source \(X\) of bias at most \(n^{-C}\), and a standard-order width-four test \(B\) such
+that
+\[
+       \Pr_U[B=1]\longrightarrow1,\qquad
+       \Pr_{X,T}[\exists y\text{ agreeing with }X\text{ off }T,\ B(y)=1]
+                         \longrightarrow0 .
+\]
+Here \(T\) is any mask independent of the source satisfying \(\Pr[A\subseteq T]\le
+p^{|A|}+n^{-C}\) for every \(A\), with \(p\le 2^{-12}/b\) and \(b=8192(C+2)+1\). This
+includes every \(p=o(1)\) eventually.
+\end{mainthm}
+
+We will force many disjoint failed clauses in every group while
+matching low moments of their count. To obtain a uniform sampler we pair the clauses,
+leaving one member free to control parities spread over many pairs. On the protected members
+we implement the modified law as a rare correction to independent bits. Only a constant
+order of the correction expansion has to be sampled accurately. This makes the construction uniform in the input length.
+
+\subsection{The test and its uniform acceptance probability}
+We prove Theorem~\ref{thm:D} in the rest of this section.
+
+Take a sufficiently large multiple \(u\) of \(1024\), and set
+\[
+ q=2^{-b},\quad h=u/q,\quad a=u/1024,\quad m=16^u,\quad n=2mhb.
+\]
+Eventually \(4u\le\log n\le5u\). Each of \(m\) disjoint groups contains \(h\) pairs of
+disjoint \(b\)-bit clauses. A clause fails on the all-zero string. A group succeeds if none
+fail. Accept if any group succeeds. The four states are previous success, current group
+failed, current clause still waiting for a one, and current clause satisfied. At the last
+bit of a clause or group perform the boundary update in the same transition. This is an OR
+of ANDs of ORs in the ordinary group and clause order. Uniform rejection is at most
+\[
+    \exp[-16^u (1-q)^{2h}]\le\exp[-(16e^{-8/3})^u]\longrightarrow0,
+\]
+by \(\ln(1-q)\ge-q/(1-q)\) and \(q<1/4\).
+
+\subsection{The law of one protected word}
+
+For \(h\) clauses start with the binomial failure law \(\mu=\operatorname{Bin}(h,q)\).
+Remove the mass at each \(r<u/2\) and add \(\mu_r L_i(r)\) at \(i=u,\ldots,u+a\), where
+\(L_i\) is the Lagrange cardinal polynomial on those nodes. Call the result \(\nu\). It has
+the same moments through order \(a\), including mass, since
+\(P(r)=\sum_{i=u}^{u+a}L_i(r)P(i)\) for every polynomial of degree
+at most \(a\). In particular the total mass remains one. We claim
+\begin{equation}\label{eq:newD1}
+\nu([0,u/2))=0,\qquad 0\le\nu_i\le2\mu_i,\qquad
+      \operatorname{TV}(\mu,\nu)\le e^{-u/9}.
 \end{equation}
-Remove the mass at each \(r<u/2\), adding \(\mu_r L_i(r)\) to node
-\(i\in\{u,\ldots,u+a\}\), with \(L_i\) its Lagrange cardinal polynomial on these nodes.
-This gives the moment identities, including normalization. To check positivity, the
-removed mass is at most \(e^{-u/8}\), by Markov's inequality on \(2^{-R}\) and
-\((1-q/2)^h\le e^{-u/2}\). At node \(u+j\) the denominator of the interpolation
-polynomial has magnitude \(j!(a-j)!\) and each numerator factor is
-at most \(2u\). Thus for each removed \(r\),
+Indeed the removed mass is at most \(2^{u/2}(1-q/2)^h\le e^{-u/8}\) by Markov's inequality
+applied to \(2^{-R}\) for a binomial count \(R\). For every removed \(r\),
 \[
- \sum_i |L_i(r)|\le (2u)^a 2^a/a! \le (4096e)^a \le e^{u/100}.
+ \sum_i |L_i(r)|\le(2u)^a 2^a/a!\le(4096e)^a\le e^{u/100}.
 \]
-The mode is \(u\) by the ratio of consecutive binomial masses, giving \(\mu_u\ge1/(h+1)\).
-Each successive ratio up to \(u+a\) is at least \(1/2\), by
-\(\mu_{j+1}/\mu_j=(h-j)q/((j+1)(1-q))\). Hence the least node mass is at least
-\(2^{-a}/(h+1)>e^{-u/20}\) for sufficiently large \(u\) with fixed \(b\). This exceeds the
-entire absolute correction, which is at most \(e^{-23u/200}\). Thus \eqref{eq:14} holds.
+Thus the total absolute correction on nodes is at most \(e^{-u/8+u/100}\). At node \(u+j\)
+the denominator of the cardinal polynomial has
+magnitude \(j!(a-j)!\), explaining the sum above. The mode is \(u\), of mass at least
+\(1/(h+1)\), and consecutive probability ratios up to \(u+a\) are at least \(1/2\) since
+\(\mu_{i+1}/\mu_i=(u-iq)/((i+1)(1-q))\) there. The least node mass is therefore at least
+\(2^{-a}/(h+1)>e^{-u/20}\) eventually. This proves positivity and domination. Half the sum
+of removed mass and absolute correction gives the TV claim.
 
-\paragraph{Parity bias.} Independently in each group, select \(R\) by \(\nu\), choose a
-uniformly random \(R\)-subset of clauses to fail, put zeros in those clauses, and sample
-the others independently and uniformly from the nonzero \(b\)-bit strings. This gives the
-assignment \(X\). For a parity meeting \(s>0\) clauses in a group, its conditional
-expectation given the failure indicators is a product of \(s\) factors, each 1 on failure
-and \(-q/(1-q)\) otherwise. For \(s\le a\) its mean is zero. Indeed any \(j\) specified
-failures have probability \(\E[(R)_j]/(h)_j\), where \((R)_j\) is a falling factorial. By
-\eqref{eq:14} this equals \(q^j\) for \(j\le a\), so the joint indicator law on those
-clauses is unchanged. For \(s>a\), domination in \eqref{eq:14} bounds the expectation of
-the absolute product by twice its binomial-law expectation, or \(2(2q)^s\). This is at
-most \(2\cdot2^{-4(C+1)u}\le n^{-C}/2\). Multiplying across groups gives the same upper
-bound for every nonempty parity.
+Select a uniform failure subset conditional on its size drawn from \(\nu\), setting those
+clauses to zero and using independent uniform nonzero strings elsewhere. Denote the
+resulting word law by \(P\). Its distance from uniform equals the distance of the count
+laws, since the conditional distributions on each count are the same. A nonempty parity
+touching \(s\) clauses has conditional expectation equal to the product of factors \(1\) for
+failures and \(-q/(1-q)\) for successes. Indeed each nonempty clause character sums to zero
+on the full cube and takes value one on its all-zero input. For \(s\le a\) its mean is zero
+because the probability that \(j\le a\) specified clauses fail is \(\mathbb E_\nu
+(R)_j/(h)_j=q^j\), using falling factorials. Inclusion-exclusion recovers the joint law on
+those clauses. For \(s>a\), first average within each clause. Under the original independent failure law the mean absolute conditional factor is
+\(q+(1-q)q/(1-q)=2q\). Domination by twice the original law in \eqref{eq:newD1} bounds the absolute expectation by
+\begin{equation}\label{eq:newD2}
+2(2q)^s\le 2\cdot 2^{-8(C+2)u}\le n^{-(C+2)}
+\end{equation}
+eventually. This bound is uniform over which nonempty bit subset was used in each clause.
 
-\paragraph{A necessary condition for repair.} In each group of \emph{every} supported
-input choose \(u/2\) of its failed clauses. Repairing the group requires the mask to hit
-all of them. There are \(b^{u/2}\) ways to nominate one position in each. Conditional on
-the input, independence of the mask gives the following bound for the probability that any
-group can be repaired,
+\subsection{A local correction and a global sampler}
+
+Let \(L=\lceil\log(2n)\rceil\). Couple a uniform \(hb\)-bit word \(Y\) with \(P\) by
+retaining the common mass at each word and routing the remaining uniform surplus
+proportionally to the positive deficits. More explicitly, keep \(y\) with probability
+\(\min(1,2^{hb}P(y))\) and otherwise draw \(z\) proportionally to
+\((P(z)-2^{-hb})_+\). The probability of a change is exactly \(\operatorname{TV}(U,P)\).
+Implement the conditional choice given \(Y\) using \(\ell=hb+(C+4)L\) additional bits. In a
+fixed order use the left endpoints of the \(2^\ell\) equal grid intervals as sample points
+in the conditional cumulative distribution, with half-open probability intervals. Zero
+probabilities are never selected. The full \(\ell_1\) discrepancy for each conditional law
+is at most \(2^{hb-\ell}\), since every atom probability changes by at most \(2^{-\ell}\).
+Thus on a uniform input of
 \[
- 4^u\left[(bp)^{u/2}+b^{u/2}n^{-C}\right].
+                              B_1=hb+\ell
 \]
-Eventually \(bp\le1/256\), so the first term is at most \(2^{-2u}\).
-The second is at most \(2^{u(2+\frac12\log b-2C)}\). The exponent
-is negative at \(C=20\) and decreases thereafter, since increasing
-\(C\) by one less than doubles \(b\). This bounds the probability
-that \emph{any} successful filling exists.
+bits, the corrected word \(Y'\) always has at least \(u/2\) failures, has every nonempty
+parity bias at most \(n^{-(C+2)}+2^{-(C+4)L}\), and changes \(Y\) with probability at most
+\begin{equation}\label{eq:newD3}
+\eta=e^{-u/9}+2^{-(C+4)L}\le n^{-1/64}
+\end{equation}
+for large \(u\). All probabilities are rational. Even listing the \(2^{hb}\) words and their
+rational masses is polynomial time in \(n\) for fixed \(C\), because \(hb\le (b2^b/4)\log
+n\). The coefficients, binomial masses and conditional tables have polynomial bit
+complexity. No conditional law needs to be estimated from samples.
 
-\paragraph{Empirical distribution and the exact bias parameter.}
-In fact put \(\delta=2^{-CL}\) for the present \(C\). Along our
-sequence \(L=\lceil\log n\rceil\le3u\), so the unrounded law constructed
-above satisfies, for every nonempty parity \(\chi\),
+Use three independent field sources from Section~\ref{sec:2}. Each has bias at most
 \[
- |\E\chi(X)|\le 2^{1-4(C+1)u}
-       \le 2^{-CL-1}=\delta/2 .
+                 \delta=2^{-2K(B_1+L+2)},\qquad K=128(C+4).
 \]
-Choose the least power of two \(s\ge32n\delta^{-2}\), namely
-\(s=2^{5+L+2CL}\), and draw \(s\) independent samples. For each
-fixed parity the probability of an empirical deviation exceeding
-\(\delta/2\) is at most
-\[
- 2\exp(-s\delta^2/8)\le2e^{-4n}.
-\]
-Indeed, the log moment-generating function of a centered sign has
-second derivative equal to its tilted variance, at most one. Its
-value and first derivative vanish at zero. Integrating twice and
-applying the exponential Markov inequality to both tails yields
-the bound. Since \(2^{n+1}e^{-4n}<1\), a multiset exists whose
-uniform law has bias at most \(\delta\le n^{-C}\). Its size is
-less than \(64n\delta^{-2}\), polynomial in \(n\) for fixed \(C\),
-and every sampled word retains the failed clauses used above.
+Their lengths and functions are as follows.
 
-In particular take \(C=2^{100}=C_0\). Then \(\delta=\Delta\).
-The unrounded bias is at most \(\Delta/2\). Taking the least power
-of two at least \(32n\Delta^{-2}\) for the multiset size and
-\(\Delta/2\) for the tolerance gives empirical bias at most \(\Delta\).
-The index needs \(5+L+2CL\le2m\) bits, so we may ignore unused
-assignment seed bits. Independently the
-mask in Section~\ref{sec:intro} satisfies \eqref{eq:2}, with \(p=o(1)\) and
-\(\Delta\le n^{-C}\). Thus the comparison uses the exact assignment
-bias required there, while the inequality \(\Delta\le n^{-C}\)
-suffices for the mask.
-\end{proof}
+\begin{enumerate}
+\item Use \(mh\) selector bits to choose one protected clause in each pair.
+\item Use \(mhb\) bits for all the other clauses in their natural order.
+\item Split \(mB_1\) bits into \(m\) consecutive words. On each apply the correction above
+and place its \(h\) output clauses in the protected positions of that group.
+\end{enumerate}
+The three lengths are \(O_C(n)\), and \(\log(1/\delta)=O_C(\log n)\). Thus the sampler has
+seed \(O_C(\log n)\) and runs in uniform polynomial time. The sequence of lengths can be
+recognized by checking \(2\cdot16^u u2^b b=n\) over \(u\le\log n\). No table is supplied as advice.
+
+\subsection{Why the corrected string is small-biased}
+
+Fix a nonempty parity. Whenever a touched clause is free, its conditional absolute bias
+given the selector is at most \(\delta\) by independence of source 2. If a parity touches
+both clauses of a pair this always happens. If it touches more than \(s_0=(C+3)L\) distinct
+pairs, the probability that every touched clause is protected is at most \(2^{-s_0}+\delta\)
+by the selector subcube bound. The total absolute bias in this case is at most
+\(2^{-s_0}+2\delta\).
+
+It remains to treat a fixed selector for which all touched clauses are protected and at most
+\(s_0\) groups are touched. Source 3 is independent of the selector. In each touched group
+\(i\), write \(f_i\) for the sign of the requested parity on the raw word \(Y\), \(g_i\) for
+its sign on \(Y'\), and \(d_i=g_i-f_i\). Let \(V\) count changed words among these groups.
+Truncate the identity
+\[
+              \prod_i g_i=\sum_A\prod_{i\in A}d_i\prod_{i\notin A}f_i
+\]
+to \(|A|<K\). If \(V<K\) the expansion is exact. Otherwise the absolute error is bounded by
+\[
+              1+\sum_{j<K}2^j\binom Vj\le 2\cdot3^K\binom VK .
+\]
+Under uniform independent local inputs, any \(K\) specified changes have probability at most
+\(\eta^K\). Under source 3 this increases by at most \(2^{KB_1}\delta\), by Fourier
+expansion on those input blocks. In each retained term the raw factors outside \(A\) are one
+Walsh character. Multiplication by it just shifts Fourier indices. Thus the change in its
+expectation is at most \(2^{K(B_1+1)}\delta\), even though the raw parity may span many
+blocks. With \(s\le s_0\) touched groups the total deviation of the two product expectations
+is bounded by
+\begin{equation}\label{eq:newD4}
+4\cdot3^K\binom{s}{K}(\eta^K+2^{KB_1}\delta)
+       +(1+s)^K 2^{K(B_1+1)}\delta=o(n^{-(C+1)}).
+\end{equation}
+Here \(\binom{s}{K}=0\) for \(s<K\), and \eqref{eq:newD3} gives \(\eta^K\le n^{-2(C+4)}\).
+The other two errors in \eqref{eq:newD4} contain factors
+\(2^{KB_1}\delta\) or \(2^{K(B_1+1)}\delta\), each at most
+\(2^{-2KL}\), multiplied by a polynomial in \(L\) of fixed degree.
+Under independent local inputs the signs factor and at least one has the bias bound
+following \eqref{eq:newD2}. Combining the cases and averaging over selectors gives bias at
+most \(n^{-C}\) eventually. In particular no joint independence of the actual corrected
+groups has been assumed.
+
+\subsection{Why even an adaptive filler fails}
+
+Every supported word has at least \(u/2\) failed protected clauses in every group.
+Conditional on the word, fix that many disjoint failed clauses in each group. Making any
+group succeed requires the independent mask to hit each of its chosen clauses. Nominating
+one position in each and taking a union bound gives
+\begin{equation}\label{eq:newD5}
+16^u\left[(bp)^{u/2}+b^{u/2}n^{-C}\right].
+\end{equation}
+The first term is at most \(2^{-2u}\). The second vanishes since \(4+\frac12\log b<4C\) for
+\(C\ge20\) and \(\log n\ge4u\). No computational restriction on the repair rule was used.
+This proves Theorem~\ref{thm:D}.
+
+For a prescribed polynomial bias exponent, choose \(C\) with enough slack for ceilings. For
+example if the required bound is \(2^{-E\lceil\log n\rceil}\), one can choose \(C=2E+20\)
+for the \emph{assignment} and use the mask proof \eqref{eq:newD5} with exponent \(E\) when
+\(E\ge20\), since \(4+\frac12\log(8192(2E+22)+1)<4E\). The assignment here uses the local
+corrections in addition to
+field sampling. Neither obstruction shows failure of the unmodified
+field assignment of Section~\ref{sec:outer}. The bound on \(p\) is
+sufficient for the example. We make no claim that it is an optimal
+density threshold or that unrestricted generators obey such a bound.
 
 \section{Scope of the finite checks}
 The companion script \texttt{verify.py} uses integer counts and
@@ -1165,7 +1804,24 @@ where \(m'\) counts slots including the two artificial endpoints.
 The sixth moment is nonzero in 37 programs. For sampled restrictions
 passing the slot test, it checks stability against every completion.
 
-\paragraph{Generator distributions.}
+\paragraph{Group products and orders.}
+The script lists all subgroups of \(S_2,S_3,S_4,S_5\), respectively
+2, 6, 30 and 156. For 24,004 normalized words through lengths 6, 5,
+3 and 1 respectively, and 120 additional sampled words, it checks
+all 115,910 fixings of the unmarked positions. It also checks
+294,912 decomposed products and 4,608 assignments with overlapping
+registers.
+
+A six-bit experiment propagates integer counts for a scaled
+three-round group sampler and outer restriction, representing
+\(2^{69}\) and \(2^{93}\) seed tuples. It checks all 720 orders of
+15 width-three programs and one \(S_4\) word. The maximum terminal
+distance for the former is \(64260524579025/2251799813685248\).
+The maximum full-product distance for the latter is
+\(7221470249/68719476736\). Separate small tests check the table
+search, Walsh moments and parameter inequalities.
+
+\paragraph{Ordered generator distributions.}
 For the elementary branch, bit sets enumerate every seed of each of
 96 test programs. A separate integer dynamic program computes the
 terminal distribution under uniform input. Total variation compares
@@ -1193,10 +1849,17 @@ Exact Walsh transforms test the selected coefficients in nine
 Tribes examples and the quadratic signs through sixteen bits.
 The script also checks the two-round example, spread descent on
 small integer vectors, and four scaled interpolation examples.
-The general spectral estimate, the uniform guarantee for all
-lengths, the all-level Fourier bounds and the limiting width-four
-obstruction are analytic results. The script supplies finite tests
-and arithmetic checks only.
+
+\paragraph{The two obstructions.}
+For Theorem~\ref{thm:C} the script checks the resampling identity on
+all 1,364 masks at even lengths 2 through 10 and at 30 product rates
+counted across lengths. For Theorem~\ref{thm:D} it checks seven
+scaled interpolation laws, 2,048 grid points, 255 selector identities,
+400 truncations and 12,544 mask examples. Two further tests with
+\((b,u,a)=(2,16,2),(3,32,2)\) give negative mass at \(u+1\).
+These are outside the stated range. Positivity for sufficiently large
+\(u\) with \(a=u/1024\) follows from the analytic estimates above.
+No finite enumeration certifies the asymptotic claims.
 
 \section*{Author contributions and use of AI}
 Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic
