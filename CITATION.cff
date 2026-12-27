@@ -1,15 +1,22 @@
 cff-version: 1.2.0
-message: "Please cite the paper and its accompanying verification software using this metadata."
+message: "Please cite the paper and its companion verification software."
 type: software
-title: "Explicit logarithmic-seed pseudorandom generators for unknown-order width-three and finite-group branching programs"
+title: "An explicit logarithmic-seed pseudorandom generator for ordered width-three branching programs: Unknown orders, finite groups and Fourier growth"
+version: "3.0.0"
+date-released: "2026-12-27"
+repository-code: "https://github.com/zxcipo753/explicit-logarithmic-seed-prg-width-three-robp"
 authors:
   - given-names: Qian
     family-names: Peng
     email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
   - given-names: Peiwei
     family-names: Wu
-version: 2.0.0
-date-released: 2026-12-27
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25684495"
+    description: "Zenodo concept DOI for all releases"
 keywords:
   - pseudorandom generators
   - read-once branching programs
