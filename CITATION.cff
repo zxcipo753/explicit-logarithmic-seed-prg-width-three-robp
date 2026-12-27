@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the paper and its accompanying verification software using this metadata."
+type: software
+title: "An explicit logarithmic-seed pseudorandom generator for ordered width-three branching programs"
+authors:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+  - given-names: Peiwei
+    family-names: Wu
+version: 1.0.0
+date-released: 2026-12-27
+keywords:
+  - pseudorandom generators
+  - read-once branching programs
+  - Fourier analysis
+  - derandomization
